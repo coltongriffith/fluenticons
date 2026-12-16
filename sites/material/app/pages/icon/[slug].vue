@@ -23,6 +23,18 @@
       {{ intro }}
     </p>
 
+    <section v-if="usage" id="usage" class="max-w-3xl mb-10" aria-labelledby="usage-heading">
+      <h2 id="usage-heading" class="text-2xl font-bold mb-2">When to use {{ icon.name }}</h2>
+      <p v-for="(para, i) in usage.text" :key="i" class="text-gray-700 dark:text-gray-300 mb-3">{{ para }}</p>
+      <p v-if="usage.related.length" class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+        Related:
+        <template v-for="(item, i) in usage.related" :key="item.slug">
+          <NuxtLink :to="slugToPath(item.slug)" class="underline">{{ item.name }}</NuxtLink><template v-if="i < usage.related.length - 1">, </template>
+        </template>
+      </p>
+      <CodeBlock v-if="usage.example" :code="usage.example.code" :label="usage.example.label" @copy="track('copy_code', { icon: slug, platform: 'usage_example' })" />
+    </section>
+
     <div class="grid sm:grid-cols-2 gap-6 mb-12 max-w-3xl">
       <div v-for="card in cards" :key="card.key" class="rounded-lg border dark:border-gray-700 overflow-hidden">
         <div class="dots-pattern-background bg-white dark:bg-gray-800 h-48 flex-center">
@@ -279,6 +291,7 @@
 <script setup>
 import { saveAs } from "file-saver";
 import categoryNames from "~/generated/category-names.json";
+import usageNotes from "~/icon-usage.js";
 
 const STYLES = [
   { key: "outlined", label: "Outlined", font: "Outlined" },
@@ -316,6 +329,16 @@ const { data } = await useAsyncData(`icon-${slug}`, async () => {
   const keywords = entry.keywords.map((name) => ({ name, path: pathOf(name) }));
   const cat = details.category && categoryNames[categorySlug(details.category)] && { name: categoryNames[categorySlug(details.category)] };
   const { search, ...icon } = entry;
+  // A hand-written note (app/icon-usage.js), for the few icons that have one.
+  const note = usageNotes[slug];
+  const usage = note && {
+    text: note.text,
+    related: note.related
+      .map((s) => index.find((e) => e.slug === s))
+      .filter(Boolean)
+      .map((e) => ({ slug: e.slug, name: e.name })),
+    ...(note.example && { example: note.example }),
+  };
   return {
     icon,
     rank: rank + 1,
@@ -323,6 +346,7 @@ const { data } = await useAsyncData(`icon-${slug}`, async () => {
     related,
     keywords,
     category: cat ? { name: cat.name, path: `/category/${categorySlug(details.category)}/` } : null,
+    ...(usage && { usage }),
   };
 });
 
@@ -335,6 +359,7 @@ const details = computed(() => data.value.details);
 const related = computed(() => data.value.related);
 const keywords = computed(() => data.value.keywords || []);
 const category = computed(() => data.value.category);
+const usage = computed(() => data.value.usage);
 const hex = computed(() => details.value.codepoint?.toString(16));
 const popularity = computed(() => `${data.value.rank.toLocaleString("en-US")} of ${stats.listed.toLocaleString("en-US")} Material Symbols by use`);
 const letter = computed(() => letterOf(icon.value.name));

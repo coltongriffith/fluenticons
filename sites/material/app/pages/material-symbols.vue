@@ -12,7 +12,65 @@
         variable font, with fill, weight, grade and optical size as settings. The successor to
         Material Icons, free under the Apache License 2.0.
       </p>
+
+      <h2 id="which">Material Symbols, Material Icons or MUI icons?</h2>
+      <table>
+        <thead>
+          <tr><th>Set</th><th>What it is</th><th>Use it for</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Google Material Symbols</strong></td>
+            <td>Google's current set: a variable font on Google Fonts, plus SVG files</td>
+            <td>New projects, and any app that wants fill, weight, grade or optical size as settings</td>
+          </tr>
+          <tr>
+            <td><strong>Classic Material Icons</strong></td>
+            <td>The older set in five fixed styles, which Google no longer adds to</td>
+            <td>Legacy designs and assets that already use the <code>material-icons</code> classes</td>
+          </tr>
+          <tr>
+            <td><strong>MUI <code>@mui/icons-material</code></strong></td>
+            <td>React components built from the classic Material Icons</td>
+            <td>React apps using MUI. MUI says the package doesn't support Material Symbols yet</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+
+    <!-- The same icons two ways -->
+    <section id="examples" class="my-10 max-w-5xl" aria-labelledby="examples-heading">
+      <h2 id="examples-heading" class="text-2xl font-bold mb-2">The same icons two ways</h2>
+      <p class="text-gray-600 dark:text-gray-300 mb-4 max-w-3xl">
+        Home and settings, first as Material Symbols from Google Fonts, then as MUI components.
+      </p>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="min-w-0">
+          <h3 class="font-semibold">Material Symbols in HTML</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+            <code>icon_names</code> loads only these two icons (the names must be in alphabetical
+            order) and <code>display=block</code> hides the names until the font arrives.
+          </p>
+          <CodeBlock :code="SYMBOLS_EXAMPLE" label="index.html" @copy="track('copy_code', { icon: 'material_symbols_page', platform: 'example_html' })" />
+        </div>
+        <div class="min-w-0">
+          <h3 class="font-semibold">Classic icons with MUI</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+            Install <code>@mui/icons-material</code> with <code>@mui/material</code> and Emotion,
+            then import each icon from its own path. The <code>Outlined</code> suffix picks the
+            outlined style.
+          </p>
+          <CodeBlock :code="MUI_EXAMPLE" label="Toolbar.jsx" @copy="track('copy_code', { icon: 'material_symbols_page', platform: 'example_mui' })" />
+        </div>
+      </div>
+      <p class="text-sm text-gray-600 dark:text-gray-300 mt-3">
+        Icons in these examples: <NuxtLink to="/icon/home/" class="underline">Home</NuxtLink> and
+        <NuxtLink to="/icon/settings/" class="underline">Settings</NuxtLink>. Every icon page has
+        both the Symbols code and, where one exists, the MUI import. See
+        <NuxtLink to="/mui-material-icons/" class="underline">MUI Material icons</NuxtLink> for every
+        <code>@mui/icons-material</code> name.
+      </p>
+    </section>
 
     <!-- Live preview -->
     <section id="preview" class="my-10 max-w-5xl" aria-labelledby="preview-heading">
@@ -127,6 +185,8 @@
       </table>
       <p>
         Examples: <NuxtLink to="/guides/material-symbols-fill-weight-grade-optical-size/">fill, weight, grade and optical size</NuxtLink>.
+        Google's Fonts documentation also shows a roundness axis, <code>ROND</code>, in some
+        examples; the preview and code on this site use the four axes above.
       </p>
 
       <h2>Outlined, Rounded and Sharp</h2>
@@ -152,6 +212,33 @@
 </template>
 
 <script setup>
+
+const SYMBOLS_EXAMPLE = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=home,settings&display=block" />
+
+<a href="/">
+  <span class="material-symbols-outlined" aria-hidden="true">home</span>
+  Home
+</a>
+<button type="button" aria-label="Settings">
+  <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+</button>`;
+const MUI_EXAMPLE = `// npm install @mui/icons-material @mui/material @emotion/react @emotion/styled
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import IconButton from "@mui/material/IconButton";
+
+export function Toolbar() {
+  return (
+    <nav>
+      <a href="/">
+        <HomeOutlinedIcon fontSize="small" /> Home
+      </a>
+      <IconButton aria-label="Settings">
+        <SettingsOutlinedIcon />
+      </IconButton>
+    </nav>
+  );
+}`;
 
 const DEMO = ["home", "search", "settings", "favorite", "delete", "notifications", "check_circle", "arrow_back"];
 const STYLES = ["outlined", "rounded", "sharp"];

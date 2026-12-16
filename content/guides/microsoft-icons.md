@@ -3,7 +3,7 @@ title: "Microsoft icons library: every official set explained"
 seoTitle: "Microsoft Icons Library — Free Fluent UI System Icons"
 description: Microsoft's icon library in one place. Free Fluent UI System Icons by topic, plus Segoe Fluent Icons, Fabric MDL2, Office, Fluent Emoji and Azure icons, and how each is licensed.
 date: 2026-10-02
-updated: 2026-10-11
+updated: 2026-12-16
 path: /microsoft-icons
 order: 10
 ---
@@ -12,13 +12,13 @@ Microsoft publishes several icon sets, and the right one depends on what you're 
 
 | Icon set | What it is | Use it for | License |
 | --- | --- | --- | --- |
-| Fluent UI System Icons | 3,000+ interface icons in regular, filled and color styles | Any app or website: web, React, iOS, Android, Flutter, Windows | MIT |
-| Segoe Fluent Icons | The Windows 11 system icon font | Apps running on Windows 11 (Windows 10 falls back to MDL2) | Windows apps only |
-| Segoe MDL2 Assets | The Windows 10 icon font, replaced by Segoe Fluent Icons | Older Windows apps | Ships with Windows |
-| Fabric MDL2 icons | The Office UI Fabric / Fluent UI React v8 icon font | Apps that work with Microsoft services | Microsoft Fabric Assets License |
-| Fluent Emoji | Emoji in 3D, color, flat and high-contrast styles | Chat, reactions, illustrations | MIT |
+| Fluent UI System Icons | 3,000+ interface icons in regular, filled and color styles | Any app or website: web, React, iOS, Android, Flutter, Windows. [Browse Fluent UI System Icons](/browse/) | MIT |
+| Segoe Fluent Icons | The Windows 11 system icon font | Apps running on Windows 11 (Windows 10 falls back to MDL2). [Search Windows 11 glyphs](/segoe-fluent-icons/) | Windows apps only |
+| Segoe MDL2 Assets | The Windows 10 icon font, replaced by Segoe Fluent Icons | Older Windows apps. [Find Windows 10 MDL2 glyph codes](/segoe-mdl2-assets/) | Ships with Windows |
+| Fabric MDL2 icons | The Office UI Fabric / Fluent UI React v8 icon font | Apps that work with Microsoft services. [Get `@fluentui/font-icons-mdl2` on npm](https://www.npmjs.com/package/@fluentui/font-icons-mdl2) | Microsoft Fabric Assets License |
+| Fluent Emoji | Emoji in 3D, color, flat and high-contrast styles | Chat, reactions, illustrations. [Get Fluent Emoji from Microsoft on GitHub](https://github.com/microsoft/fluentui-emoji) | MIT |
 | Office and Microsoft 365 app icons | Product icons for Word, Excel, Teams and others | Linking to or opening those apps | Microsoft brand guidelines |
-| Azure architecture icons | Icons for Azure services | Architecture diagrams, training, documentation | Diagrams and docs only |
+| Azure architecture icons | Icons for Azure services | Architecture diagrams, training, documentation. [Download from Microsoft Learn](https://learn.microsoft.com/azure/architecture/icons/) | Diagrams and docs only |
 
 ## Fluent UI System Icons
 
@@ -51,7 +51,7 @@ The font is licensed for apps running on Windows only. Microsoft offers a downlo
 
 ## Segoe MDL2 Assets
 
-Segoe MDL2 Assets is the Windows 10 icon font. Windows 11 replaced it with Segoe Fluent Icons, which Microsoft now recommends for new apps. It still ships with Windows, so older apps keep working.
+Segoe MDL2 Assets is the Windows 10 icon font. Windows 11 replaced it with Segoe Fluent Icons, which Microsoft now recommends for new apps. It still ships with Windows, so older apps keep working. Look up a name or code in the [Segoe MDL2 Assets glyph list](/segoe-mdl2-assets/), which also shows how to set the font explicitly in XAML.
 
 ## Fabric MDL2 icons ("Fabric UI icons")
 
@@ -87,6 +87,7 @@ The "Fluency" icon style on Icons8 is inspired by Fluent design, but it's made a
 
 - **A website, web app or cross-platform app:** Fluent UI System Icons.
 - **A Windows app built with WinUI:** Segoe Fluent Icons for system glyphs (through `SymbolIcon` or `SymbolThemeFontFamily`, so Windows 10 gets Segoe MDL2 Assets), or Fluent UI System Icons for anything it doesn't cover.
+- **Looking up a glyph code in a Windows 10 app:** the [Segoe MDL2 Assets glyph list](/segoe-mdl2-assets/).
 - **An existing Fluent UI React v8 or SharePoint project:** keep the Fabric MDL2 icons, and move to Fluent UI System Icons when you upgrade to v9.
 - **Emoji:** Fluent Emoji.
 - **Linking to Word, Excel or Teams:** the official Microsoft 365 app icons.

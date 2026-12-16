@@ -44,8 +44,9 @@ const FLUENT = {
   url: "https://fluenticons.co",
   defaultFile: (slug, style) => `ic_fluent_${slug}_24_${style}.svg`,
   // Grid pages besides the homepage, and other data pages.
-  extraRoutes: ["/outlined", "/color", "/ai", "/sponsor", "/segoe-fluent-icons"],
-  // Writes app/generated/segoe.json for /segoe-fluent-icons/ from data/segoe-fluent-icons.json.
+  extraRoutes: ["/outlined", "/color", "/ai", "/sponsor", "/segoe-fluent-icons", "/segoe-mdl2-assets"],
+  // Writes app/generated/segoe.json for /segoe-fluent-icons/ from data/segoe-fluent-icons.json,
+  // and app/generated/segoe-mdl2.json for /segoe-mdl2-assets/ from data/segoe-mdl2-assets.json.
   segoe: true,
   // Homepage link blocks (home.json). Fluent has no usage data, so "Common
   // icons" is a fixed list of everyday interface icons; sites with popularity
@@ -315,7 +316,7 @@ const newIcons = Object.keys(byDate)
   .slice(0, NEW_UPDATES)
   .map((date) => ({ date, icons: byDate[date] }));
 
-// Segoe Fluent Icons glyphs, each with the Fluent icon of the same name if
+// Segoe Fluent Icons and Segoe MDL2 Assets glyphs, each with the Fluent icon of the same name if
 // there is one: [codePoint, name, fluentSlug | 0][].
 if (config.segoe) {
   const snake = (n) => n.replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, "_").toLowerCase();
@@ -323,6 +324,10 @@ if (config.segoe) {
   write(
     "segoe.json",
     JSON.parse(read("data/segoe-fluent-icons.json")).glyphs.map(([code, name]) => [code, name, listedSlugs.has(snake(name)) ? snake(name) : 0])
+  );
+  write(
+    "segoe-mdl2.json",
+    JSON.parse(read("data/segoe-mdl2-assets.json")).glyphs.map(([code, name]) => [code, name, listedSlugs.has(snake(name)) ? snake(name) : 0])
   );
 }
 // Homepage links: popular (or common) icons, the latest new icons, and the
@@ -422,6 +427,27 @@ function iconLinks(label, names, file) {
   });
   return `<p class="guide-icons not-prose"><span class="guide-icons-label">${escapeHtml(label)}</span> ${links.join(" ")}</p>`;
 }
+// Copyable code in guides: a fenced block right after <!-- copy: Label --> is
+// shown like the CodeBlock component (label and a Copy button, wired up by
+// GuideArticle.vue). It's held aside as a comment while Markdown renders, since
+// blank lines in the code would end a raw HTML block. Guides without the
+// comment render exactly as before.
+const copyBlocks = [];
+function copyableCode(body) {
+  return body.replace(/\n<!-- copy: ([^>]+?) -->\n```\w*\n([\s\S]*?)\n```\n/g, (_, label, code) => {
+    copyBlocks.push(
+      `<figure class="not-prose my-4 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">` +
+        `<figcaption class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-1.5 text-xs text-gray-500 dark:text-gray-400">` +
+        `<span class="font-mono">${escapeHtml(label)}</span>` +
+        `<button type="button" data-copy-code class="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 hover:text-gray-900 dark:hover:text-white">Copy</button>` +
+        `</figcaption>` +
+        `<pre class="overflow-x-auto px-4 py-3 text-[13px] leading-relaxed text-gray-800 dark:text-gray-100"><code>${escapeHtml(code)}</code></pre></figure>`
+    );
+    return `\n<!--copy-block:${copyBlocks.length - 1}-->\n`;
+  });
+}
+const withCopyBlocks = (html) => html.replace(/<!--copy-block:(\d+)-->/g, (_, i) => copyBlocks[i]);
+
 function applyFlags(body, file) {
   if (body.split("<!-- flag:").length !== body.split("<!-- /flag -->").length) throw new Error(`${file}: unclosed <!-- flag: … -->`);
   // Each comment is removed with its own line, so with the flags off the
@@ -454,7 +480,7 @@ const guides = existsSync(guidesDir)
           date: meta.date,
           updated: meta.updated || meta.date,
           order: Number(meta.order || 99),
-          html: marked.parse(applyFlags(body, f)),
+          html: withCopyBlocks(marked.parse(copyableCode(applyFlags(body, f)))),
         };
       })
       .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))

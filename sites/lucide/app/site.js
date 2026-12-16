@@ -17,6 +17,9 @@ export default {
   // lucideicons.co doesn't run AdSense.
   adsenseClient: "",
   defaultTitle: "Lucide Icons — Search, Copy SVG, React, Vue & Svelte Code",
+  // The homepage's <title> only (a snippet test from December 2026; remove
+  // this line to go back to defaultTitle). Sites without it use defaultTitle.
+  homeTitle: "Lucide Icons — Browse & Copy SVGs for React and shadcn/ui",
   // Homepage and default meta description: at most 155 characters.
   description: (stats, roughCount) =>
     `Search ${roughCount(

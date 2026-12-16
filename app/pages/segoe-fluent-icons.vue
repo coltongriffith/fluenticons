@@ -133,7 +133,8 @@ button.Content = icon;</code></pre>
         Segoe MDL2 Assets was the Windows 10 icon font. Windows 11 replaced it with Segoe Fluent
         Icons, redrawn in Fluent's rounder style. Symbols the two fonts share use the same code
         points, which is why <code>SymbolThemeFontFamily</code> can fall back to MDL2 on Windows 10.
-        MDL2 still ships with Windows, so older apps keep working. See
+        MDL2 still ships with Windows, so older apps keep working; look up its codes in the
+        <NuxtLink to="/segoe-mdl2-assets/">Segoe MDL2 Assets glyph list</NuxtLink>. See
         <NuxtLink to="/microsoft-icons/">every Microsoft icon set</NuxtLink> for how these fonts
         relate to Fluent UI System Icons, Fabric MDL2 and the Office icons.
       </p>

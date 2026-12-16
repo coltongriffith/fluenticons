@@ -10,8 +10,9 @@ export const SITE_DESCRIPTION = site.description(stats, roughCount);
 
 // Title, description, canonical URL and social tags for a page.
 // `path` is the route path without a trailing slash ("/" for the homepage).
-// `fullTitle` replaces the "<title> | <site name>" pattern.
-export function useSeo({ title, fullTitle, description = SITE_DESCRIPTION, path, noindex = false, type = "website", image = "/social.png" }) {
+// `fullTitle` replaces the "<title> | <site name>" pattern; `socialTitle`, when
+// given, is used for og:title and twitter:title instead of it.
+export function useSeo({ title, fullTitle, socialTitle, description = SITE_DESCRIPTION, path, noindex = false, type = "website", image = "/social.png" }) {
   const url = `${SITE_URL}${path === "/" ? "/" : `${path}/`}`;
   fullTitle ||= title ? `${title} | ${SITE_NAME}` : site.defaultTitle;
   useHead({
@@ -21,13 +22,13 @@ export function useSeo({ title, fullTitle, description = SITE_DESCRIPTION, path,
   });
   useSeoMeta({
     description,
-    ogTitle: fullTitle,
+    ogTitle: socialTitle || fullTitle,
     ogDescription: description,
     ogUrl: url,
     ogType: type,
     ogImage: `${SITE_URL}${image}`,
     twitterCard: "summary_large_image",
-    twitterTitle: fullTitle,
+    twitterTitle: socialTitle || fullTitle,
     twitterDescription: description,
   });
 }
