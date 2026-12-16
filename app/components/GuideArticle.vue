@@ -10,7 +10,7 @@
       <p class="text-sm text-gray-500">
         By Colton Griffith · Updated <time :datetime="guide.date">{{ formattedDate }}</time>
       </p>
-      <div v-html="guide.html"></div>
+      <div v-html="guide.html" @click="copyCode"></div>
       <SponsorCard variant="inline" placement="guide" class="not-prose my-10" />
       <hr />
       <p>
@@ -34,6 +34,23 @@ const { data: guide } = await useAsyncData(`guide-${slug}`, async () => {
 });
 if (!guide.value) {
   throw createError({ statusCode: 404, statusMessage: "Guide not found", fatal: true });
+}
+
+// Copy buttons on code blocks marked <!-- copy: Label --> in the guide's
+// Markdown (scripts/build-icon-data.mjs), like the CodeBlock component.
+const toast = useToast();
+async function copyCode(event) {
+  const button = event.target.closest?.("[data-copy-code]");
+  if (!button) return;
+  const code = button.closest("figure")?.querySelector("code")?.textContent;
+  if (code == null) return;
+  try {
+    await navigator.clipboard.writeText(code);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  } catch (err) {
+    toast.error(err.message);
+  }
 }
 
 const formattedDate = new Date(`${guide.value.date}T00:00:00Z`).toLocaleDateString("en-US", {
