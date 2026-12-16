@@ -3,6 +3,7 @@ title: "WinUI icons: SymbolIcon, FontIcon and Fluent icons in WinUI 3"
 seoTitle: "WinUI Icons — SymbolIcon, FontIcon & Fluent System Icons in WinUI 3"
 description: The icon elements in WinUI 3 and when to use each. SymbolIcon, FontIcon with Segoe Fluent Icons, PathIcon, and using Microsoft's Fluent UI System Icons when the system font doesn't have the icon.
 date: 2026-10-11
+updated: 2026-12-16
 ---
 
 WinUI 3 has several icon elements. Which one to use depends on where the icon comes from: the Windows system font, Microsoft's larger [Fluent UI System Icons](/) set, or your own artwork. All of them inherit the foreground color, so they follow light, dark and high-contrast themes.
@@ -29,7 +30,9 @@ Windows 11's icon font, Segoe Fluent Icons, covers standard commands. Use `Symbo
 <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE713;" />
 ```
 
-`SymbolThemeFontFamily` resolves to Segoe Fluent Icons on Windows 11 and Segoe MDL2 Assets on Windows 10. The [Segoe Fluent Icons list](/segoe-fluent-icons/) has all 1,500+ glyphs with their codes. Microsoft designs them for 16, 20, 24, 32, 40, 48 and 64 px.
+`SymbolThemeFontFamily` resolves to Segoe Fluent Icons, and Microsoft documents that it falls back to Segoe MDL2 Assets when the app runs on Windows 10, version 20H2 or earlier, which doesn't have Segoe Fluent Icons. The [Segoe Fluent Icons list](/segoe-fluent-icons/) has all 1,500+ glyphs with their codes. Microsoft designs them for 16, 20, 24, 32, 40, 48 and 64 px.
+
+To check what a glyph looks like in that Windows 10 fallback, or to set the older font by name, look it up in the [Segoe MDL2 Assets glyph list](/segoe-mdl2-assets/).
 
 ## When the system font doesn't have it: Fluent UI System Icons
 
