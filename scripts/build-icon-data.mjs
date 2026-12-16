@@ -44,8 +44,9 @@ const FLUENT = {
   url: "https://fluenticons.co",
   defaultFile: (slug, style) => `ic_fluent_${slug}_24_${style}.svg`,
   // Grid pages besides the homepage, and other data pages.
-  extraRoutes: ["/outlined", "/color", "/ai", "/sponsor", "/segoe-fluent-icons"],
-  // Writes app/generated/segoe.json for /segoe-fluent-icons/ from data/segoe-fluent-icons.json.
+  extraRoutes: ["/outlined", "/color", "/ai", "/sponsor", "/segoe-fluent-icons", "/segoe-mdl2-assets"],
+  // Writes app/generated/segoe.json for /segoe-fluent-icons/ from data/segoe-fluent-icons.json,
+  // and app/generated/segoe-mdl2.json for /segoe-mdl2-assets/ from data/segoe-mdl2-assets.json.
   segoe: true,
   // Homepage link blocks (home.json). Fluent has no usage data, so "Common
   // icons" is a fixed list of everyday interface icons; sites with popularity
@@ -315,7 +316,7 @@ const newIcons = Object.keys(byDate)
   .slice(0, NEW_UPDATES)
   .map((date) => ({ date, icons: byDate[date] }));
 
-// Segoe Fluent Icons glyphs, each with the Fluent icon of the same name if
+// Segoe Fluent Icons and Segoe MDL2 Assets glyphs, each with the Fluent icon of the same name if
 // there is one: [codePoint, name, fluentSlug | 0][].
 if (config.segoe) {
   const snake = (n) => n.replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, "_").toLowerCase();
@@ -323,6 +324,10 @@ if (config.segoe) {
   write(
     "segoe.json",
     JSON.parse(read("data/segoe-fluent-icons.json")).glyphs.map(([code, name]) => [code, name, listedSlugs.has(snake(name)) ? snake(name) : 0])
+  );
+  write(
+    "segoe-mdl2.json",
+    JSON.parse(read("data/segoe-mdl2-assets.json")).glyphs.map(([code, name]) => [code, name, listedSlugs.has(snake(name)) ? snake(name) : 0])
   );
 }
 // Homepage links: popular (or common) icons, the latest new icons, and the
