@@ -8,7 +8,8 @@
 <script setup>
 import site from "~/site.js";
 
-useSeo({ path: "/" });
+// A site's homeTitle changes the homepage's <title> only; social cards keep defaultTitle.
+useSeo({ path: "/", fullTitle: site.homeTitle, socialTitle: site.homeTitle && site.defaultTitle });
 useAdsense();
 useJsonLd({
   "@context": "https://schema.org",
