@@ -112,6 +112,7 @@ import site from "~/site.js";
 import flags from "~/generated/flags.json";
 import { track } from "../utils/analytics";
 import { readableOnWhite } from "../utils/sponsor";
+import { VIEWABLE_RATIO, canWatch, createViewableTracker } from "../utils/viewable";
 
 defineOptions({ inheritAttrs: false });
 
@@ -143,7 +144,7 @@ function nextTurn(key) {
   }
 }
 
-const { sponsors, href, click, impression, viewable, geoReady } = useSponsor();
+const { sponsors, href, click, impression, viewable, geoReady, preview } = useSponsor();
 const route = useRoute();
 const kit = site.sponsorKit || {};
 const pitch = kit.users
@@ -223,65 +224,37 @@ function watchAd(s, el) {
 // sponsor_viewable_impression (flag viewableImpressions): a second, stricter
 // event next to sponsor_impression, which is unchanged. Sent once per sponsor
 // per placement per page view, after at least half the card has been on
-// screen for one continuous second with the tab visible. Scrolling the card
-// away or hiding the tab starts the second again. Same sponsor, placement and
-// ad_id as the other events; none in preview mode. A new page (or the editor
-// showing its next sponsor) is a new card and can count again. The copy
-// credit (copy_toast) isn't a card and has no viewable event.
-const VIEWABLE_MS = 1000;
-const viewed = new Set();
-const halfVisible = new Set();
-const timers = new Map();
+// screen for one continuous second with the tab visible (utils/viewable.js).
+// Scrolling the card under half or hiding the tab starts the second again.
+// Same sponsor, placement and ad_id as the other events; none in preview mode.
+// A new page (or the editor showing its next sponsor) is a new card and can
+// count again. The copy credit (copy_toast) isn't a card and has no viewable
+// event. With the flag off nothing here runs: no observer, timer or listener.
+let viewTracker;
 let viewObserver;
-function stopTimer(el) {
-  clearTimeout(timers.get(el));
-  timers.delete(el);
-}
-function startTimer(el) {
-  if (timers.has(el) || document.visibilityState !== "visible") return;
-  timers.set(
-    el,
-    setTimeout(() => {
-      timers.delete(el);
-      const ad = el.__sponsor;
-      if (!ad || viewed.has(ad.slug) || !halfVisible.has(el) || document.visibilityState !== "visible") return;
-      viewed.add(ad.slug);
-      halfVisible.delete(el);
-      viewObserver.unobserve(el);
-      viewable(ad, props.placement);
-    }, VIEWABLE_MS)
-  );
-}
-const onVisibility = () => halfVisible.forEach(document.visibilityState === "visible" ? startTimer : stopTimer);
+const onVisibility = () => viewTracker?.visibility();
 function watchViewable(s, el) {
-  if (!flags.viewableImpressions || !el || !real.value || !s.slug || viewed.has(s.slug)) return;
-  if (typeof IntersectionObserver === "undefined" || el.__viewable === s.slug) return;
-  if (s.hiddenIn?.length && !geoReady.value) return;
-  if (!viewObserver) {
-    viewObserver = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) {
-            halfVisible.add(target);
-            startTimer(target);
-          } else {
-            halfVisible.delete(target);
-            stopTimer(target);
-          }
-        }
-      },
-      { threshold: 0.5 }
-    );
+  if (!el || typeof IntersectionObserver === "undefined") return;
+  if (!canWatch({ enabled: flags.viewableImpressions, real: real.value, previewing: preview.value, sponsor: s, geoReady: geoReady.value })) return;
+  if (!viewTracker) {
+    viewObserver = new IntersectionObserver((entries) => viewTracker.update(entries), { threshold: VIEWABLE_RATIO });
+    viewTracker = createViewableTracker({
+      send: (ad) => viewable(ad, props.placement),
+      isDocumentVisible: () => document.visibilityState === "visible",
+      takeRecords: () => viewObserver.takeRecords(),
+      forget: (el) => viewObserver.unobserve(el),
+    });
     document.addEventListener("visibilitychange", onVisibility);
   }
-  el.__sponsor = s;
-  el.__viewable = s.slug;
+  if (!viewTracker.watch(el, s)) return;
+  // Re-observing gives a fresh first observation for this sponsor.
+  viewObserver.unobserve(el);
   viewObserver.observe(el);
 }
 onBeforeUnmount(() => {
   observer?.disconnect();
   viewObserver?.disconnect();
-  timers.forEach((timer) => clearTimeout(timer));
+  viewTracker?.destroy();
   if (viewObserver) document.removeEventListener("visibilitychange", onVisibility);
 });
 </script>
