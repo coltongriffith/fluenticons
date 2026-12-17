@@ -115,7 +115,7 @@ const SITE = config.url;
 //                        other links marked <!-- flag:guideIconLinks -->
 //   guideAnswers         guides: sections marked <!-- flag:guideAnswers -->
 //   viewableImpressions  sponsor cards also send sponsor_viewable_impression
-//   uiSurfaceParam       events send their interface label as ui_surface, not
+//   uiSurfaceParam       events send their interface label as source_surface, not
 //                        source (app/utils/uiSurface.js). Changes reporting, so
 //                        PREVIEW_FLAGS=all leaves it off: name it to build it.
 const FLAGS = ["guideIconLinks", "guideAnswers", "viewableImpressions", "uiSurfaceParam"];

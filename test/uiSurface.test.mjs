@@ -10,9 +10,9 @@ test("off: parameters are passed through untouched (same object)", () => {
   assert.equal(withUiSurface(params, false), params);
 });
 
-test("on: source becomes ui_surface, everything else unchanged", () => {
+test("on: source becomes source_surface, everything else unchanged", () => {
   const params = { icon: "add", format: "svg", source: "editor", color_mode: "single", search_term: "add" };
-  assert.deepEqual(withUiSurface(params, true), { icon: "add", format: "svg", color_mode: "single", search_term: "add", ui_surface: "editor" });
+  assert.deepEqual(withUiSurface(params, true), { icon: "add", format: "svg", color_mode: "single", search_term: "add", source_surface: "editor" });
   assert.equal(params.source, "editor", "the caller's object isn't modified");
 });
 
