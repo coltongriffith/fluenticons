@@ -61,7 +61,7 @@ const FLUENT = {
   // sites whose matching icons icon pages link to ("Also in …").
   kind: "fluent",
   // Additions that stay off until reviewed (see FLAGS below).
-  flags: { guideIconLinks: true, guideAnswers: false, viewableImpressions: false },
+  flags: { guideIconLinks: true, guideAnswers: false, viewableImpressions: false, uiSurfaceParam: false },
   crossSites: [
     { key: "material", kind: "material", data: "sites/material/data/icons.json" },
     { key: "lucide", kind: "lucide", data: "sites/lucide/data/icons.json" },
@@ -115,13 +115,17 @@ const SITE = config.url;
 //                        other links marked <!-- flag:guideIconLinks -->
 //   guideAnswers         guides: sections marked <!-- flag:guideAnswers -->
 //   viewableImpressions  sponsor cards also send sponsor_viewable_impression
-const FLAGS = ["guideIconLinks", "guideAnswers", "viewableImpressions"];
+//   uiSurfaceParam       events send their interface label as ui_surface, not
+//                        source (app/utils/uiSurface.js). Changes reporting, so
+//                        PREVIEW_FLAGS=all leaves it off: name it to build it.
+const FLAGS = ["guideIconLinks", "guideAnswers", "viewableImpressions", "uiSurfaceParam"];
+const NAMED_ONLY = new Set(["uiSurfaceParam"]);
 const previewFlags = (process.env.PREVIEW_FLAGS || "").split(",").map((f) => f.trim()).filter(Boolean);
 for (const f of [...previewFlags.filter((f) => f !== "all"), ...Object.keys(config.flags || {})]) {
   if (!FLAGS.includes(f)) throw new Error(`Unknown flag "${f}" (flags: ${FLAGS.join(", ")})`);
 }
 const flags = Object.fromEntries(
-  FLAGS.map((f) => [f, config.flags?.[f] === true || previewFlags.includes("all") || previewFlags.includes(f)])
+  FLAGS.map((f) => [f, config.flags?.[f] === true || (previewFlags.includes("all") && !NAMED_ONLY.has(f)) || previewFlags.includes(f)])
 );
 write("flags.json", flags);
 if (Object.values(flags).some(Boolean)) console.log(`flags on: ${FLAGS.filter((f) => flags[f]).join(", ")}`);

@@ -1,0 +1,9 @@
+eventName,customEvent:sponsor,customEvent:placement,customEvent:ad_id,eventCount
+sponsor_impression,acme,header,ad_a1,20000
+sponsor_click,acme,header,ad_a1,200
+sponsor_viewable_impression,acme,header,ad_a1,15000
+sponsor_impression,globex,sidebar,ad_g1,10000
+sponsor_click,globex,sidebar,ad_g1,50
+sponsor_viewable_impression,globex,sidebar,ad_g1,7000
+sponsor_house_click,house,sidebar,house_1,50
+sponsor_impression,(not set),footer,(not set),100

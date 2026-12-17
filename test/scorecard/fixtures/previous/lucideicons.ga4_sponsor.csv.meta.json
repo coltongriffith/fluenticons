@@ -1,0 +1,18 @@
+{
+  "source": "ga4",
+  "property": "100000003",
+  "domain": "lucideicons.co",
+  "report": "ga4_sponsor",
+  "start": "2026-03-01",
+  "end": "2026-03-07",
+  "timezone": "America/Los_Angeles",
+  "grain": "period",
+  "extracted_at": "2026-03-15T00:00:00Z",
+  "filters": "none (synthetic)",
+  "coverage_notes": "synthetic fixture",
+  "dimension_map": {
+    "customEvent:cd_3": "sponsor",
+    "customEvent:cd_1": "placement",
+    "customEvent:cd_2": "ad_id"
+  }
+}

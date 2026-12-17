@@ -1,10 +1,13 @@
+import flags from "~/generated/flags.json";
+import { withUiSurface } from "./uiSurface";
+
 // Sends a Google Analytics (GA4) event. Does nothing when gtag isn't loaded
 // (blocked, or during prerendering), so it can never break the page.
 export function track(name, params = {}) {
   try {
     if (typeof window !== "undefined" && typeof window.gtag === "function") {
       if (searchTerm && PICKS.has(name) && !("search_term" in params)) params = { ...params, search_term: searchTerm };
-      window.gtag("event", name, params);
+      window.gtag("event", name, withUiSurface(params, flags.uiSurfaceParam));
     }
   } catch {}
 }
