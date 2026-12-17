@@ -188,8 +188,10 @@ block Google Analytics aren't counted. GA4's own outbound-click event (`click`, 
 
 Additions that should be reviewed before they go live are built behind flags (`FLAGS` in
 `scripts/build-icon-data.mjs`): `guideIconLinks` (links from guides to the icons their examples
-use), `guideAnswers` (extra guide sections) and `viewableImpressions` (the
-`sponsor_viewable_impression` event). All are off. Each site turns one on in its build settings
+use), `guideAnswers` (extra guide sections), `viewableImpressions` (the
+`sponsor_viewable_impression` event) and `uiSurfaceParam` (events send their interface label as
+`ui_surface` instead of `source`; `PREVIEW_FLAGS=all` leaves it off, so name it to build it). All
+are off except `guideIconLinks` on fluenticons.co. Each site turns one on in its build settings
 (`flags` in `scripts/build-icon-data.mjs` for fluenticons.co, `sites/<site>/build.config.mjs` for the
 others); set it back to `false` to undo it. To see them without changing a file, build with
 `PREVIEW_FLAGS=all` (or a comma-separated list), locally or with the `flags` input of a manual
@@ -203,9 +205,21 @@ In a guide, `<!-- icon-links: house, search -->` adds a row of links to those ic
 `<!-- flag:guideAnswers -->` … `<!-- /flag -->` wraps a part that only shows while that flag is on.
 
 `sponsor_viewable_impression` is sent once per sponsor per placement per page view, after at least
-half the card has been on screen for one continuous second with the tab visible, with the same
+half the card has been on screen for one continuous second with the tab visible (the visible share
+is checked on every update, `app/utils/viewable.js`), with the same
 `sponsor`, `placement` and `ad_id` as `sponsor_impression` (which is unchanged: half the card on
 screen at any moment). The copy credit (`copy_toast`) has no viewable event.
+
+### Checks
+
+- `yarn test`: unit tests, no network (sponsor dates and links, the viewable timing rules, the
+  `uiSurfaceParam` flag, and the two offline tools below).
+- `node scripts/compare-builds.mjs <before dist> <after dist>`: what a visitor or crawler would see
+  differently between two builds (routes, sitemap, robots, redirects, titles, canonicals, H1s,
+  social tags, structured data, links, sponsor links, visible text, JavaScript size). Build ids,
+  hashed file names and prerender times are ignored. Keep reports outside the site folders.
+- `docs/scorecard.md`: an offline report comparing two periods of GA4, Search Console and Bing exports.
+- `docs/indexnow.md`: an offline IndexNow dry run (finds changed pages; sends nothing).
 
 ### Deploying
 
