@@ -190,8 +190,8 @@ Additions that should be reviewed before they go live are built behind flags (`F
 `scripts/build-icon-data.mjs`): `guideIconLinks` (links from guides to the icons their examples
 use), `guideAnswers` (extra guide sections), `viewableImpressions` (the
 `sponsor_viewable_impression` event) and `uiSurfaceParam` (events send their interface label as
-`ui_surface` instead of `source`; `PREVIEW_FLAGS=all` leaves it off, so name it to build it). All
-are off except `guideIconLinks` on fluenticons.co. Each site turns one on in its build settings
+`source_surface` instead of `source`; `PREVIEW_FLAGS=all` leaves it off, so name it to build it). All
+are off except `guideIconLinks` on fluenticons.co and `viewableImpressions` on lucideicons.co (the canary). Each site turns one on in its build settings
 (`flags` in `scripts/build-icon-data.mjs` for fluenticons.co, `sites/<site>/build.config.mjs` for the
 others); set it back to `false` to undo it. To see them without changing a file, build with
 `PREVIEW_FLAGS=all` (or a comma-separated list), locally or with the `flags` input of a manual
