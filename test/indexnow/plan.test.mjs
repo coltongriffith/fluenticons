@@ -153,7 +153,7 @@ test('output is sorted, deduplicated, truncated to canary', () => {
   assert.equal(p.totals.queued, 4)
 })
 
-test('CLI: state makes repeated runs queue nothing; baseline initializes state; failures write empty plan and exit 1', () => {
+test('CLI: state makes repeated runs queue nothing new and lists undelivered URLs again; baseline initializes state; failures write empty plan and exit 1', () => {
   const dir = tmp()
   const cli = path.resolve('scripts/indexnow/plan.mjs')
   const w = (n, m) => (fs.writeFileSync(path.join(dir, n), JSON.stringify(m)), path.join(dir, n))
@@ -169,11 +169,33 @@ test('CLI: state makes repeated runs queue nothing; baseline initializes state; 
   const first = run(['--prev', prev, '--curr', curr, '--out', path.join(dir, 'p1.json')])
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'p1.json'), 'utf8')).submit.length, 1)
   assert.match(first.stdout, /no network/)
-  const second = run(['--prev', prev, '--curr', curr, '--out', path.join(dir, 'p2.json')])
-  const p2 = JSON.parse(fs.readFileSync(path.join(dir, 'p2.json'), 'utf8'))
-  assert.equal(p2.submit.length, 0)
-  assert.equal(p2.excluded.already_planned_or_sent, 1)
-  assert.equal(second.status, 0)
+  const stateFile = path.join(dir, 'state', `${H}.json`)
+  const setStatus = (status) => {
+    const st = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+    for (const e of Object.values(st.entries)) e.status = status
+    fs.writeFileSync(stateFile, JSON.stringify(st))
+  }
+  const again = (n) => {
+    const r = run(['--prev', prev, '--curr', curr, '--out', path.join(dir, `p${n}.json`)])
+    assert.equal(r.status, 0, r.stderr)
+    return JSON.parse(fs.readFileSync(path.join(dir, `p${n}.json`), 'utf8'))
+  }
+  // Not yet delivered (never sent, rate limited, server error): a fresh plan lists it again, once.
+  for (const status of ['planned', 'rate_limited', 'server_error']) {
+    setStatus(status)
+    const p = again(2)
+    assert.equal(p.submit.length, 1, status)
+    assert.deepEqual(p.retrying, { [status]: 1 })
+    assert.equal(Object.keys(JSON.parse(fs.readFileSync(stateFile, 'utf8')).entries).length, 1, 'no duplicate state entry')
+    assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).entries[Object.keys(JSON.parse(fs.readFileSync(stateFile, 'utf8')).entries)[0]].status, status, 'status kept')
+  }
+  // Delivered or under manual review: never listed again.
+  for (const status of ['accepted', 'received_pending_validation', 'ambiguous', 'sending', 'key_invalid']) {
+    setStatus(status)
+    const p = again(2)
+    assert.equal(p.submit.length, 0, status)
+    assert.equal(p.excluded.already_sent_or_in_review, 1, status)
+  }
 
   const bad = run(['--prev', prev, '--curr', w('bad.json', { version: 1, host: H }), '--out', path.join(dir, 'p3.json')])
   assert.equal(bad.status, 1)

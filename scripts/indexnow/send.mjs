@@ -4,11 +4,10 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { parseArgs } from 'node:util'
 import { MAX_URLS_PER_REQUEST, ToolError, assertAllowedHost, isMain, readJson, runCli, urlPath } from './common.mjs'
-import { entryKey, loadState, saveState, withLock } from './state.mjs'
+import { RETRYABLE, entryKey, loadState, saveState, withLock } from './state.mjs'
 import { LIVE_DISABLED, assertMockEndpoint, classify, postJson } from './transport.mjs'
 
 const NEVER_RESEND = new Set(['accepted', 'received_pending_validation', 'ambiguous', 'sending'])
-const RETRYABLE = new Set(['planned', 'rate_limited', 'server_error'])
 
 export const fingerprint = (key) => crypto.createHash('sha256').update(key).digest('hex').slice(0, 8)
 

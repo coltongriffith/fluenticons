@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import { parseArgs } from 'node:util'
 import { MAX_URLS_PER_REQUEST, ToolError, assertAllowedHost, atomicWrite, isMain, readJson, runCli, sortedObject, unqueueableReason, urlPath } from './common.mjs'
-import { entryKey, loadState, saveState, withLock } from './state.mjs'
+import { RETRYABLE, entryKey, loadState, saveState, withLock } from './state.mjs'
 
 export function validateManifest(m, host, label) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) throw new ToolError(`${label}: not a manifest object`)
@@ -80,7 +80,11 @@ export function makePlan({ host, prev, curr, revision, maxChangedFraction = 0.2,
   }
 }
 
-/** Drop entries already recorded in state, then record the rest as planned. */
+/**
+ * Record new entries as planned. Entries already in state are dropped once
+ * delivered or under manual review, but kept while still undelivered
+ * (planned, rate_limited, server_error), so re-running the plan can't strand them.
+ */
 export function applyState(plan, stateDir) {
   return withLock(stateDir, plan.host, async () => {
     const state = loadState(stateDir, plan.host)
@@ -91,7 +95,11 @@ export function applyState(plan, stateDir) {
       const fresh = []
       for (const s of plan.submit) {
         const k = entryKey(plan.revision, s.url, s.currDigest)
-        if (state.entries[k]) bump(plan.excluded, 'already_planned_or_sent')
+        const e = state.entries[k]
+        if (e && RETRYABLE.has(e.status)) {
+          fresh.push(s)
+          bump(plan.retrying ??= {}, e.status)
+        } else if (e) bump(plan.excluded, 'already_sent_or_in_review')
         else {
           fresh.push(s)
           state.entries[k] = { url: s.url, revision: plan.revision, digest: s.currDigest, status: 'planned', plannedAt: now, updatedAt: now }
@@ -140,7 +148,7 @@ function summarize(p) {
   if (p.reason) out.push(`  ${p.reason}: 0 URLs planned`)
   else {
     const t = p.totals
-    out.push(`  added ${t.added}, changed ${t.changed}, removed ${t.removed} (manual review only)`, `  queued ${t.queued}, planned now ${p.submit.length}, truncated ${p.truncated}`, `  excluded ${JSON.stringify(p.excluded)}`)
+    out.push(`  added ${t.added}, changed ${t.changed}, removed ${t.removed} (manual review only)`, `  queued ${t.queued}, planned now ${p.submit.length}, truncated ${p.truncated}`, `  excluded ${JSON.stringify(p.excluded)}`, ...(p.retrying ? [`  still undelivered from earlier runs, listed again ${JSON.stringify(p.retrying)}`] : []))
     for (const s of p.submit) out.push(`  + ${s.reason} ${s.url}`)
   }
   out.push('  dry run: nothing was sent; no network access was used.')

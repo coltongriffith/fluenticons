@@ -32,7 +32,7 @@ Queued: added or changed pages that are canonical, on the exact host over HTTPS,
 
 Fail closed (exit 1, plan written with `submit: []` and an `error`): host not allowlisted or mismatched, mixed or deceptive hosts, malformed JSON, wrong version, duplicate canonicals or sitemap URLs, current manifest with under 50% of the previous usable URLs (partial build), or more than `--max-changed-fraction` of previous URLs changed/added (mass change needs manual review).
 
-Notes: a rollback (current equals an older manifest) shows as changed digests and is planned if within limits. State (`<state>/<host>.json`, keyed `revision|url|digest`) makes reruns plan nothing new; truncated URLs are not recorded and appear in a later run.
+Notes: a rollback (current equals an older manifest) shows as changed digests and is planned if within limits. State (`<state>/<host>.json`, keyed `revision|url|digest`) makes reruns plan nothing new: delivered entries and those under manual review are left out, while undelivered ones (`planned`, `rate_limited`, `server_error`) are listed again so a fresh plan can still send them; truncated URLs are not recorded and appear in a later run.
 
 ## Delivery state and statuses
 

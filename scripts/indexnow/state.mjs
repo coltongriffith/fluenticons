@@ -5,6 +5,11 @@ import { ToolError, assertAllowedHost, atomicWrite, readJson } from './common.mj
 
 export const entryKey = (revision, url, digest) => `${revision}|${url}|${digest}`
 
+// Entries not yet delivered: a later plan lists them again and the sender may
+// retry them (send.mjs still waits out a Retry-After). Every other status is
+// final or needs manual review.
+export const RETRYABLE = new Set(['planned', 'rate_limited', 'server_error'])
+
 export function loadState(dir, host) {
   assertAllowedHost(host)
   const file = path.join(dir, `${host}.json`)
