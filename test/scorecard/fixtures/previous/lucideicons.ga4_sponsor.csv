@@ -1,0 +1,5 @@
+eventName,customEvent:cd_3,customEvent:cd_1,customEvent:cd_2,eventCount
+sponsor_impression,acme,header,ad_a2,7000
+sponsor_click,acme,header,ad_a2,30
+sponsor_house_click,house,sidebar,house_1,50
+sponsor_impression,(not set),footer,(not set),100

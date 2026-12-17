@@ -1,0 +1,7 @@
+eventName,customEvent:sponsor,customEvent:placement,customEvent:ad_id,eventCount
+sponsor_impression,acme,header,ad_a1,18000
+sponsor_click,acme,header,ad_a1,160
+sponsor_impression,initech,sidebar,ad_i1,9000
+sponsor_click,initech,sidebar,ad_i1,90
+sponsor_house_click,house,sidebar,house_1,50
+sponsor_impression,(not set),footer,(not set),100
