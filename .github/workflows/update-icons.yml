@@ -29,6 +29,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write # start Checks on the update branch
   contents: write
   pull-requests: write
 
@@ -110,6 +111,9 @@ jobs:
           fi
           git commit -q -m "Update icons to @fluentui/svg-icons $VERSION"
           git push origin "$branch"
+          # Pull requests opened with this token don't start other workflows, so run
+          # the required Checks workflow on the branch here.
+          gh workflow run check.yml --ref "$branch" || echo "::warning::Couldn't start Checks on $branch; run it from the Actions tab."
           {
             echo "Imports Microsoft's Fluent UI System Icons **$VERSION** (\`@fluentui/svg-icons@$VERSION\`)."
             echo
@@ -205,6 +209,9 @@ jobs:
           fi
           git commit -q -m "Update Material Symbols to @material-symbols/svg-400 $VERSION"
           git push origin "$branch"
+          # Pull requests opened with this token don't start other workflows, so run
+          # the required Checks workflow on the branch here.
+          gh workflow run check.yml --ref "$branch" || echo "::warning::Couldn't start Checks on $branch; run it from the Actions tab."
           {
             echo "Imports Google's Material Symbols from \`@material-symbols/svg-400@$VERSION\` and Google Fonts' icon metadata."
             echo
@@ -287,6 +294,9 @@ jobs:
           fi
           git commit -q -m "Update Lucide to lucide-static $VERSION"
           git push origin "$branch"
+          # Pull requests opened with this token don't start other workflows, so run
+          # the required Checks workflow on the branch here.
+          gh workflow run check.yml --ref "$branch" || echo "::warning::Couldn't start Checks on $branch; run it from the Actions tab."
           {
             echo "Imports Lucide from \`lucide-static@$VERSION\` and lucide.dev's categories."
             echo
