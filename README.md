@@ -212,6 +212,12 @@ screen at any moment). The copy credit (`copy_toast`) has no viewable event.
 
 ### Checks
 
+- `scripts/check.sh`: everything a change must pass before main. Runs `yarn test`, then builds and
+  checks the sites the branch can change (`scripts/check.sh all` for every site). The **Checks**
+  workflow runs it with `all` on every pull request; make its `check` job required for `main`, since
+  merging deploys. Claude Code cloud sessions run it before they finish (Stop hook in
+  `.claude/settings.json`, which also denies merges, pushes to `main`, `wrangler` deploys,
+  destructive git commands and edits to the checks themselves).
 - `yarn test`: unit tests, no network (sponsor dates and links, the viewable timing rules, the
   `uiSurfaceParam` flag, and the two offline tools below).
 - `node scripts/compare-builds.mjs <before dist> <after dist>`: what a visitor or crawler would see

@@ -1,0 +1,36 @@
+# Runs scripts/check.sh on every pull request: unit tests, then builds and
+# checks all three sites. No secrets and no deploy.
+#
+# Make it required for main (Settings > Branches, or Rules > Rulesets): require
+# the status check "check", pinned to GitHub Actions. The job has no `if:`
+# condition on purpose: GitHub counts a skipped required job as passed.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+
+      - run: bash scripts/check.sh all
