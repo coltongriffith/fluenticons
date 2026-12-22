@@ -292,6 +292,7 @@
 import { saveAs } from "file-saver";
 import categoryNames from "~/generated/category-names.json";
 import usageNotes from "~/icon-usage.js";
+import indexedIcons from "~/generated/indexed-icons.json";
 
 const STYLES = [
   { key: "outlined", label: "Outlined", font: "Outlined" },
@@ -762,6 +763,8 @@ useSeo({
   fullTitle,
   description: describe(),
   path: slugToPath(slug).replace(/\/$/, ""),
+  // Out of search unless it's one of the icons indexTrim keeps (build config).
+  noindex: Boolean(indexedIcons) && !indexedIcons.includes(slugToPath(slug).replace(/\/$/, "").slice(6)),
   image: details.value.og ? `/og/${slug}.png` : undefined,
 });
 useAdsense();

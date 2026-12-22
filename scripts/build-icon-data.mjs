@@ -616,9 +616,36 @@ const lastmodFromData = (path) => {
   const t = config.templateUpdated;
   return [meta.updated, t?.pages.test(path) && t.date].filter(Boolean).sort().pop();
 };
+// A site can take pages out of search while keeping them live (indexTrim): every
+// page whose path matches `drop`, and every icon page outside the `icons` most
+// popular plus `keepIcons`. Those pages get "noindex, follow" (useSeo, and the
+// icon page through indexed-icons.json) and leave the sitemap.
+const trim = config.indexTrim;
+const keptIcons = trim?.icons
+  ? new Set([
+      ...[...icons]
+        .filter((i) => i.popularity)
+        .sort((a, b) => b.popularity - a.popularity)
+        .slice(0, trim.icons)
+        .map((i) => i.slug.replace(/_/g, "-")),
+      ...(trim.keepIcons || []),
+    ])
+  : null;
+for (const slug of trim?.keepIcons || []) {
+  if (!indexable.includes(`/icon/${slug}`)) throw new Error(`indexTrim.keepIcons: ${slug} is not an icon page`);
+}
+const trimmed = (path) =>
+  Boolean(trim) && ((trim.drop && trim.drop.test(path)) || (keptIcons && path.startsWith("/icon/") && !keptIcons.has(path.slice(6))));
+for (const p of Object.keys(config.pageUpdated || {})) {
+  if (trimmed(p)) throw new Error(`pageUpdated: ${p} is taken out of search by indexTrim`);
+}
+write("index-policy.json", { drop: trim?.drop?.source ?? null });
+write("indexed-icons.json", keptIcons ? [...keptIcons].sort() : null);
+const inSitemap = indexable.filter((p) => !trimmed(p));
+if (trim) console.log(`indexTrim: ${inSitemap.length} of ${indexable.length} routes stay in search`);
 write(
   "public/sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${inSitemap
     .map((p) => {
       const date = lastmod(p);
       return `  <url><loc>${url(p)}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`;

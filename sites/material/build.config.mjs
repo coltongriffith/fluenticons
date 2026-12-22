@@ -18,6 +18,22 @@ export default {
   },
   // /category/<name> pages from each icon's Google category (see build-icon-data.mjs).
   categoryPages: true,
+  // Google indexed few of the ~3,900 icon pages and keeps dropping more, so only
+  // the strongest pages stay in search: the 400 most popular icons (Google's
+  // popularity score), the pilot icons and the icons already showing in Google
+  // results (Nov–Dec 2026). Tag and browse pages go too. Every page stays live
+  // and linked; the rest get "noindex, follow" and leave the sitemap. Delete
+  // indexTrim to undo.
+  indexTrim: {
+    icons: 400,
+    keepIcons: [
+      "close-fullscreen", "arrow-upward", "mobile-lock-portrait",
+      "healing", "apparel", "arrow-menu-close", "factory", "graph-5", "power", "wifi-protected-setup",
+      "function", "cell-merge", "single-arrow", "list-2", "polymer", "how-to-reg", "lightbulb",
+      "expand-circle-down", "language-gb-english", "keyboard-arrow-left", "family-group", "bomb",
+    ],
+    drop: /^\/(?:tag|browse)(?:\/|$)/,
+  },
   // Which icon set this is, and the sister sites whose matching icons icon
   // pages link to ("Also in …"; see build-icon-data.mjs).
   kind: "material",
