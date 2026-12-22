@@ -60,7 +60,7 @@ export default defineNuxtConfig({
         // Ahrefs Web Analytics (cookieless page views).
         { src: "https://analytics.ahrefs.com/analytics.js", "data-key": "SJ+o9J2+xeqnWvLXnjhKOg", async: true },
         {
-          innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');`,
+          innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');};`,
         },
       ],
     },

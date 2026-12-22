@@ -57,7 +57,7 @@ export default defineNuxtConfig({
           script: [
             { src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, async: true },
             {
-              innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');`,
+              innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');};`,
             },
           ],
         },
