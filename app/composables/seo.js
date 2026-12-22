@@ -2,9 +2,12 @@ import { stats, roughCount } from "./icons";
 import site from "~/site.js";
 import sponsorConfig from "~/sponsor";
 import { isLive, sponsorList } from "../utils/sponsor";
+import indexPolicy from "~/generated/index-policy.json";
 
 const SITE_NAME = site.name;
 const ADSENSE_CLIENT = site.adsenseClient;
+// Sections a site keeps live but out of search (indexTrim in its build config).
+const DROP = indexPolicy.drop ? new RegExp(indexPolicy.drop) : null;
 
 export const SITE_DESCRIPTION = site.description(stats, roughCount);
 
@@ -14,6 +17,7 @@ export const SITE_DESCRIPTION = site.description(stats, roughCount);
 // given, is used for og:title and twitter:title instead of it.
 export function useSeo({ title, fullTitle, socialTitle, description = SITE_DESCRIPTION, path, noindex = false, type = "website", image = "/social.png" }) {
   const url = `${SITE_URL}${path === "/" ? "/" : `${path}/`}`;
+  noindex ||= Boolean(DROP?.test(path));
   fullTitle ||= title ? `${title} | ${SITE_NAME}` : site.defaultTitle;
   useHead({
     title: fullTitle,
