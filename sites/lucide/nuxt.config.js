@@ -1,6 +1,7 @@
 import { defineNuxtConfig } from "nuxt/config";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { gaSnippet } from "../../scripts/ga-snippet.mjs";
 
 // lucideicons.co: the fluenticons.co app (the repo root) as a base layer,
 // with this site's data, icons, content and pages. Set before the root
@@ -61,7 +62,7 @@ export default defineNuxtConfig({
         ...(gaId
           ? [
               {
-                innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaId}';document.head.appendChild(s)};setTimeout(function(){if(window.__startIconGA)window.__startIconGA()},4500);`,
+                innerHTML: gaSnippet(gaId),
               },
             ]
           : []),

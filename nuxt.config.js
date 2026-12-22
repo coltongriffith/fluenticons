@@ -1,6 +1,7 @@
 import { defineNuxtConfig } from "nuxt/config";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { gaSnippet } from "./scripts/ga-snippet.mjs";
 
 // This is fluenticons.co's config, and also the base layer of the other icon
 // sites (sites/material, sites/lucide), which set ICON_SITE before loading it.
@@ -56,7 +57,7 @@ export default defineNuxtConfig({
           ],
           script: [
             {
-              innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaId}';document.head.appendChild(s)};setTimeout(function(){if(window.__startIconGA)window.__startIconGA()},4500);`,
+              innerHTML: gaSnippet(gaId),
             },
           ],
         },
