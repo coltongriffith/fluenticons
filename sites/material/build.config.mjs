@@ -8,6 +8,14 @@ export default {
   dataPage: /^\/(?:$|filled|browse|tag|category|icon\/)/,
   // Last change to the icon page template (readable titles on every icon page).
   templateUpdated: { pages: /^\/icon\//, date: "2026-11-24" },
+  // Single pages edited by hand since: the /material-symbols/ decision table and
+  // the three "When to use it" pilot icons (app/icon-usage.js), Dec 16, 2026.
+  pageUpdated: {
+    "/material-symbols": "2026-12-16",
+    "/icon/close-fullscreen": "2026-12-16",
+    "/icon/arrow-upward": "2026-12-16",
+    "/icon/mobile-lock-portrait": "2026-12-16",
+  },
   // /category/<name> pages from each icon's Google category (see build-icon-data.mjs).
   categoryPages: true,
   // Which icon set this is, and the sister sites whose matching icons icon

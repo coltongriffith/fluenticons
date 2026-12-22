@@ -594,6 +594,17 @@ ${feedItems.join("\n")}
 // their own date (`updated`, else `date`). Other pages (about, legal) have no reliable date.
 const dataPage = config.dataPage;
 const lastmod = (path) => {
+  // A site can date single hand-edited pages (pageUpdated: { "/path": "YYYY-MM-DD" });
+  // the later of that and the page's other date wins.
+  const own = config.pageUpdated?.[path];
+  const other = lastmodFromData(path);
+  return [own, other].filter(Boolean).sort().pop() || null;
+};
+for (const p of Object.keys(config.pageUpdated || {})) {
+  if (!indexable.includes(p)) throw new Error(`pageUpdated: ${p} is not an indexable route`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(config.pageUpdated[p])) throw new Error(`pageUpdated: bad date for ${p}`);
+}
+const lastmodFromData = (path) => {
   const guide = guides.find((g) => path === g.path);
   if (guide) return guide.updated;
   if (path === "/guides") return guides.map((g) => g.updated).sort().pop();
