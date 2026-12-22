@@ -56,11 +56,10 @@ export default defineNuxtConfig({
         {
           innerHTML: `if(location.hostname==="www.materialicons.co")location.replace("https://materialicons.co"+location.pathname+location.search+location.hash);`,
         },
-        { src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, async: true },
         // Ahrefs Web Analytics (cookieless page views).
         { src: "https://analytics.ahrefs.com/analytics.js", "data-key": "SJ+o9J2+xeqnWvLXnjhKOg", async: true },
         {
-          innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');};`,
+          innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaId}';document.head.appendChild(s)};setTimeout(function(){if(window.__startIconGA)window.__startIconGA()},4500);`,
         },
       ],
     },

@@ -60,9 +60,8 @@ export default defineNuxtConfig({
         },
         ...(gaId
           ? [
-              { src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`, async: true },
               {
-                innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');};`,
+                innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.__startIconGA=function(){delete window.__startIconGA;gtag('config','${gaId}');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaId}';document.head.appendChild(s)};setTimeout(function(){if(window.__startIconGA)window.__startIconGA()},4500);`,
               },
             ]
           : []),
