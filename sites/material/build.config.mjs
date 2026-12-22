@@ -14,7 +14,7 @@ export default {
   // pages link to ("Also in …"; see build-icon-data.mjs).
   kind: "material",
   // Additions that stay off until reviewed (FLAGS in scripts/build-icon-data.mjs).
-  flags: { guideIconLinks: false, guideAnswers: false, viewableImpressions: false, uiSurfaceParam: false },
+  flags: { guideIconLinks: false, guideAnswers: false, viewableImpressions: true, uiSurfaceParam: false },
   crossSites: [
     { key: "fluent", kind: "fluent", data: "../../data/icons.json" },
     { key: "lucide", kind: "lucide", data: "../lucide/data/icons.json" },
