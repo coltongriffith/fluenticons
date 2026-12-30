@@ -14,7 +14,7 @@
         <form class="mt-5 space-y-4" @submit.prevent="generate">
           <div>
             <label for="subset-search" class="block font-medium mb-1">Find an icon</label>
-            <input id="subset-search" v-model="search" type="search" autocomplete="off" placeholder="e.g. arrow_back" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800" @keydown.enter.prevent="addSearchMatch" />
+            <input id="subset-search" v-model="search" type="search" autocomplete="off" placeholder="e.g. arrow_back" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 dark:border-gray-600 dark:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @keydown.enter.prevent="addSearchMatch" />
             <div v-if="suggestions.length" class="mt-2 flex flex-wrap gap-2" aria-label="Matching icons">
               <button v-for="name in suggestions" :key="name" type="button" @click="addIcon(name)" class="rounded-md border border-gray-200 dark:border-gray-600 px-2.5 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">{{ name }} +</button>
             </div>
@@ -23,13 +23,13 @@
           </div>
           <div>
             <label for="subset-icons" class="block font-medium mb-1">Icon names</label>
-            <textarea id="subset-icons" v-model="input" rows="3" maxlength="2000" aria-describedby="subset-help" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800 font-mono text-sm" />
+            <textarea id="subset-icons" v-model="input" rows="3" maxlength="2000" aria-describedby="subset-help" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 dark:border-gray-600 dark:bg-gray-800 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" />
             <p id="subset-help" class="text-sm text-gray-500 mt-1">Paste names separated by commas, spaces or new lines. Up to 50 icons; duplicates are removed.</p>
           </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label for="subset-style" class="block font-medium mb-1">Style</label>
-              <select id="subset-style" v-model="style" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800">
+              <select id="subset-style" v-model="style" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 dark:border-gray-600 dark:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 <option>Outlined</option><option>Rounded</option><option>Sharp</option>
               </select>
             </div>
