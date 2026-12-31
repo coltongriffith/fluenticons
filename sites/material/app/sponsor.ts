@@ -33,7 +33,7 @@ const sponsors: SponsorConfig[] = [
     ctaColor: "#FF671B",
   },
   {
-    // Paid (Nov 2026); runs one month, Nov 5 – Dec 4, 2026. Always the middle
+    // Paid renewal; Dec 31, 2026 – Mar 31, 2027 (UTC). Always the middle
     // card when the sponsors are stacked (position: "middle").
     active: true,
     name: "Lordicon",
@@ -42,8 +42,8 @@ const sponsors: SponsorConfig[] = [
     url: "https://lordicon.com/?utm_source=fluenticons&utm_medium=paid_referral&utm_campaign=make_your_icons_move",
     logo: "/sponsors/lordicon.gif",
     logoAlt: "Lordicon logo",
-    startDate: "2026-11-05",
-    endDate: "2026-12-04",
+    startDate: "2026-12-31",
+    endDate: "2027-03-31",
     ctaText: "Explore Lordicon",
     ctaColor: "#34C694",
     position: "middle",
